@@ -1,8 +1,8 @@
 import base64
 
 import pytest
-
 from conftest import StubSpeechClient, response_with_audio
+
 from mimosynth import BackendError, MimoSynthesizer, SynthesisConfig, SynthesisRequest
 
 

@@ -24,7 +24,7 @@ def test_reference_audio_rejects_unsupported_format(tmp_path: Path) -> None:
 
 
 def test_reference_audio_enforces_encoded_limit(tmp_path: Path, monkeypatch) -> None:
-    path = tmp_path / "voice.wav"
+    path = tmp_path / "voice.mp3"
     # This file only needs a valid suffix because data_url() performs the size check.
     raw_size = (MAX_REFERENCE_BASE64_BYTES * 3 // 4) + 32
     path.write_bytes(b"x" * raw_size)

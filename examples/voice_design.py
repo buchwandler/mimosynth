@@ -1,6 +1,5 @@
 from mimosynth import MimoSynthesizer, SynthesisConfig, SynthesisRequest
 
-
 with MimoSynthesizer(SynthesisConfig(model="mimo-v2.5-tts-voicedesign")) as synth:
     result = synth.synthesize(
         SynthesisRequest(

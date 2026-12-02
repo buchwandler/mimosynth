@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-import os
 import time
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Any
 
 import httpx
 
-from .constants import API_KEY_ENV, DEFAULT_BASE_URL
+from .connection_config import resolve_connection_settings
 from .exceptions import (
     AuthenticationError,
     BackendError,
+    BillingError,
     RateLimitError,
     ServiceUnavailableError,
     SynthesisInputTooLongError,
@@ -72,7 +73,10 @@ class MimoClient:
         self,
         *,
         api_key: str | None = None,
-        base_url: str = DEFAULT_BASE_URL,
+        base_url: str | None = None,
+        profile: str | None = None,
+        config_path: str | Path | None = None,
+        legacy_base_url: str | None = None,
         connect_timeout: float = 10.0,
         read_timeout: float = 120.0,
         max_retries: int = 3,
@@ -80,14 +84,17 @@ class MimoClient:
         http_client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        key = api_key if api_key is not None else os.environ.get(API_KEY_ENV)
-        if not key or not key.strip():
-            raise AuthenticationError(
-                f"MiMo API key is required; set {API_KEY_ENV} or pass api_key=",
-                stage="configuration",
-            )
-        self._api_key = key.strip()
-        self.base_url = base_url.rstrip("/")
+        settings = resolve_connection_settings(
+            api_key=api_key,
+            base_url=base_url,
+            profile=profile,
+            config_path=config_path,
+            legacy_base_url=legacy_base_url,
+        )
+        self._api_key = settings.api_key
+        self.base_url = settings.base_url
+        self.profile = settings.profile
+        self.config_path = settings.config_path
         self.max_retries = max_retries
         self.retry_backoff = retry_backoff
         self._sleep = sleep
@@ -105,7 +112,7 @@ class MimoClient:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> "MimoClient":
+    def __enter__(self) -> MimoClient:
         return self
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
@@ -174,8 +181,8 @@ class MimoClient:
                     )
                 return payload
 
-            message = _safe_error_message(response)
-            request_id = _request_id(response)
+            message = _safe_error_message(response).replace(self._api_key, "[redacted]")
+            request_id = (_request_id(response) or "").replace(self._api_key, "[redacted]") or None
             lowered = message.lower()
             if response.status_code in {401, 403}:
                 raise AuthenticationError(
@@ -184,7 +191,13 @@ class MimoClient:
                     status_code=response.status_code,
                     request_id=request_id,
                 )
-            if response.status_code == 400 and any(marker in lowered for marker in _TOO_LONG_MARKERS):
+            if response.status_code == 402:
+                raise BillingError(
+                    message, stage="provider", status_code=402, request_id=request_id
+                )
+            if response.status_code == 400 and any(
+                marker in lowered for marker in _TOO_LONG_MARKERS
+            ):
                 raise SynthesisInputTooLongError(
                     message,
                     stage="provider",

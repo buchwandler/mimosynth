@@ -52,6 +52,10 @@ class AuthenticationError(MimoSynthError):
     """Missing or rejected API credentials."""
 
 
+class BillingError(MimoSynthError):
+    """Provider rejected the request for billing or credit reasons."""
+
+
 class RateLimitError(MimoSynthError):
     """MiMo rejected the request due to rate limiting."""
 

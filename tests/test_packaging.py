@@ -9,7 +9,7 @@ def test_flat_layout_and_dynamic_versioning() -> None:
     assert not (root / "src").exists()
     assert 'where = ["."]' in pyproject
     assert 'dynamic = ["version"]' in pyproject
-    assert '[tool.setuptools_scm]' in pyproject
+    assert "[tool.setuptools_scm]" in pyproject
     assert 'write_to = "mimosynth/_version.py"' in pyproject
     assert 'fallback_version = "0.1.0"' in pyproject
 

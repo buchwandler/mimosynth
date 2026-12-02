@@ -2,8 +2,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from conftest import StubSpeechClient, response_with_audio
+
 from mimosynth import (
     InvalidRequestError,
     InvalidVoiceError,
@@ -48,9 +48,7 @@ def test_clone_payload_uses_reference_data_url(reference_wav: Path, wav_b64: str
     client = StubSpeechClient(response_with_audio(wav_b64, model="mimo-v2.5-tts-voiceclone"))
     synth = MimoSynthesizer(SynthesisConfig(model="mimo-v2.5-tts-voiceclone"), client=client)
     ref = ReferenceAudio(reference_wav)
-    result = synth.synthesize(
-        SynthesisRequest(id="c1", text="Clone me.", language="en", voice=ref)
-    )
+    result = synth.synthesize(SynthesisRequest(id="c1", text="Clone me.", language="en", voice=ref))
     payload = client.payloads[0]
     assert payload["model"] == "mimo-v2.5-tts-voiceclone"
     assert payload["messages"] == [{"role": "assistant", "content": "Clone me."}]

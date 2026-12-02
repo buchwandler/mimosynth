@@ -55,7 +55,9 @@ def test_retry_after_is_honored_for_429() -> None:
         nonlocal calls
         calls += 1
         if calls == 1:
-            return httpx.Response(429, headers={"retry-after": "0.25"}, json={"error": {"message": "slow down"}})
+            return httpx.Response(
+                429, headers={"retry-after": "0.25"}, json={"error": {"message": "slow down"}}
+            )
         return httpx.Response(200, json={"ok": True})
 
     client, http = _client(handler, retries=1, sleeps=sleeps)

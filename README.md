@@ -35,8 +35,34 @@ to `0.1.0`.
 
 ```bash
 pip install -e .
-export MIMO_API_KEY="..."
 ```
+
+## Configure credentials
+
+Create `~/.config/mimosynth/config.toml` (or `$XDG_CONFIG_HOME/mimosynth/config.toml`; on Windows use `%APPDATA%/mimosynth/config.toml`):
+
+```toml
+version = 1
+default_profile = "token-plan-eu"
+
+[profiles.token-plan-eu]
+base_url = "https://token-plan-ams.xiaomimimo.com/v1"
+api_key = "tp-REPLACE_WITH_YOUR_KEY"
+
+[voices.narrator]
+type = "clone"
+path = "voices/narrator.wav"
+```
+
+The file contains plaintext credentials. On POSIX, restrict access with `chmod 700 ~/.config/mimosynth` and `chmod 600 ~/.config/mimosynth/config.toml`. Relative voice paths are relative to the config file. Do not commit credentials.
+
+Explicit constructor options override environment variables and profiles. `MIMO_API_KEY`, `MIMO_BASE_URL`, `MIMO_PROFILE`, and `MIMOSYNTH_CONFIG` override their respective file settings. A custom legacy `SynthesisConfig.base_url` takes precedence over environment and profile URLs; prefer the synthesizer's `base_url` argument for new code. Static discovery requires no credentials.
+
+## MiMo Token Plan
+
+Token Plan individual (`tp-`) and team (`ttp-`) keys are distinct from pay-as-you-go (`sk-`) keys. Use the endpoint for your region: Europe `https://token-plan-ams.xiaomimimo.com/v1`, Singapore `https://token-plan-sgp.xiaomimimo.com/v1`, or China `https://token-plan-cn.xiaomimimo.com/v1`. The provider documents all three supported TTS models for Token Plan.
+
+Built-in voices are `mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, and `Dean`. `mimo_default` is cluster-dependent.
 
 ## Preset voice
 
@@ -59,6 +85,10 @@ print(result.sample_rate, result.audio.shape)
 ```
 
 ## Voice clone
+
+Reference audio is sent with every request. WAV and MP3 are supported, and the Base64 payload must not exceed 10 MiB. No training step is required. Use only a voice you have permission to reproduce. Style instructions are supported.
+
+For configured local aliases, use `voice="narrator"` in a clone request or `ReferenceAudio.from_config("narrator")`. An alias is local and is not a provider-side voice resource.
 
 ```python
 from mimosynth import MimoSynthesizer, ReferenceAudio, SynthesisConfig, SynthesisRequest

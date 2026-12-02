@@ -6,6 +6,8 @@ import base64
 import binascii
 import io
 from collections.abc import Mapping
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -13,7 +15,12 @@ import soundfile as sf
 
 from .client import MimoClient
 from .constants import PRESET_MODEL, PRESET_VOICES, VOICE_CLONE_MODEL, VOICE_DESIGN_MODEL
-from .exceptions import BackendError, InvalidRequestError, InvalidVoiceError, UnsupportedFeatureError
+from .exceptions import (
+    BackendError,
+    InvalidRequestError,
+    InvalidVoiceError,
+    UnsupportedFeatureError,
+)
 from .reference_audio import ReferenceAudio
 from .synthesis_config import SynthesisConfig
 from .synthesis_identity import build_synthesis_identity
@@ -28,13 +35,20 @@ class MimoSynthesizer:
         config: SynthesisConfig | None = None,
         *,
         api_key: str | None = None,
+        base_url: str | None = None,
+        profile: str | None = None,
+        config_path: str | Path | None = None,
         client: MimoClient | None = None,
     ) -> None:
         self.config = config or SynthesisConfig()
         self._owns_client = client is None
+        self._config_path = config_path
         self._client = client or MimoClient(
             api_key=api_key,
-            base_url=self.config.base_url,
+            base_url=base_url,
+            profile=profile,
+            config_path=config_path,
+            legacy_base_url=self.config.base_url,
             connect_timeout=self.config.connect_timeout,
             read_timeout=self.config.read_timeout,
             max_retries=self.config.max_retries,
@@ -45,7 +59,7 @@ class MimoSynthesizer:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> "MimoSynthesizer":
+    def __enter__(self) -> MimoSynthesizer:
         return self
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
@@ -62,11 +76,18 @@ class MimoSynthesizer:
         )
 
     def synthesize(self, request: SynthesisRequest) -> RenderedSegment:
+        if self.config.model == VOICE_CLONE_MODEL and isinstance(request.voice, str):
+            request = replace(
+                request,
+                voice=ReferenceAudio.from_config(request.voice, config_path=self._config_path),
+            )
         payload, resolved_voice = self._build_payload(request)
         response = self._client.create_speech(payload)
         audio_bytes, response_metadata = _extract_audio_response(response)
         audio, sample_rate = _decode_wav(audio_bytes)
-        identity = build_synthesis_identity(self.config, request)
+        identity = build_synthesis_identity(
+            self.config, request, base_url=getattr(self._client, "base_url", self.config.base_url)
+        )
         metadata: dict[str, Any] = {
             "provider": "xiaomi-mimo",
             "provider_model": response.get("model", self.config.model),
@@ -89,7 +110,9 @@ class MimoSynthesizer:
 
     def _build_payload(self, request: SynthesisRequest) -> tuple[dict[str, Any], str]:
         model = self.config.model
-        instruction = request.instruction if request.instruction is not None else self.config.instruction
+        instruction = (
+            request.instruction if request.instruction is not None else self.config.instruction
+        )
         messages: list[dict[str, str]] = []
         audio: dict[str, Any] = {"format": "wav"}
 
@@ -97,8 +120,14 @@ class MimoSynthesizer:
             if isinstance(request.voice, ReferenceAudio):
                 raise InvalidVoiceError("mimo-v2.5-tts accepts only built-in named voices")
             if request.voice_description is not None:
-                raise UnsupportedFeatureError("voice_description requires mimo-v2.5-tts-voicedesign")
-            voice = request.voice if isinstance(request.voice, str) else self.config.voice or "mimo_default"
+                raise UnsupportedFeatureError(
+                    "voice_description requires mimo-v2.5-tts-voicedesign"
+                )
+            voice = (
+                request.voice
+                if isinstance(request.voice, str)
+                else self.config.voice or "mimo_default"
+            )
             if voice not in PRESET_VOICES:
                 raise InvalidVoiceError(f"unknown MiMo preset voice: {voice!r}")
             if instruction:
@@ -109,9 +138,13 @@ class MimoSynthesizer:
 
         elif model == VOICE_CLONE_MODEL:
             if request.voice_description is not None:
-                raise UnsupportedFeatureError("voice_description is not supported by the voice-clone model")
+                raise UnsupportedFeatureError(
+                    "voice_description is not supported by the voice-clone model"
+                )
             if not isinstance(request.voice, ReferenceAudio):
-                raise InvalidVoiceError("mimo-v2.5-tts-voiceclone requires ReferenceAudio as request.voice")
+                raise InvalidVoiceError(
+                    "mimo-v2.5-tts-voiceclone requires ReferenceAudio as request.voice"
+                )
             if instruction:
                 messages.append({"role": "user", "content": instruction})
             messages.append({"role": "assistant", "content": request.text})
@@ -120,7 +153,9 @@ class MimoSynthesizer:
 
         elif model == VOICE_DESIGN_MODEL:
             if request.voice is not None:
-                raise InvalidVoiceError("mimo-v2.5-tts-voicedesign does not accept a named/reference voice")
+                raise InvalidVoiceError(
+                    "mimo-v2.5-tts-voicedesign does not accept a named/reference voice"
+                )
             if instruction is not None:
                 raise InvalidRequestError(
                     "voice-design uses the user message for voice_description; "

@@ -37,7 +37,11 @@ class SynthesisConfig:
             raise ConfigurationError("retry_backoff must be non-negative")
         if self.instruction is not None and not self.instruction.strip():
             raise ConfigurationError("instruction must be non-empty when supplied")
-        if self.model == PRESET_MODEL and self.voice is not None and self.voice not in PRESET_VOICES:
+        if (
+            self.model == PRESET_MODEL
+            and self.voice is not None
+            and self.voice not in PRESET_VOICES
+        ):
             raise InvalidVoiceError(f"unknown MiMo preset voice: {self.voice!r}")
         if self.model != PRESET_MODEL and self.voice is not None:
             raise InvalidVoiceError(

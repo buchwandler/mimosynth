@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .constants import PRESET_MODEL, PRESET_VOICES, TTS_MODELS, VOICE_CLONE_MODEL, VOICE_DESIGN_MODEL
+from .constants import (
+    PRESET_MODEL,
+    PRESET_VOICES,
+    TTS_MODELS,
+    VOICE_CLONE_MODEL,
+    VOICE_DESIGN_MODEL,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +75,9 @@ def known_models() -> tuple[ModelCapabilities, ...]:
     )
 
 
-def discover_models(*, client: object | None = None, verify_remote: bool = False) -> ModelDiscoveryResult:
+def discover_models(
+    *, client: object | None = None, verify_remote: bool = False
+) -> ModelDiscoveryResult:
     """Return known TTS capabilities; optionally verify model IDs against `/models`."""
     if not verify_remote:
         return ModelDiscoveryResult(models=known_models(), source="mimosynth.static")

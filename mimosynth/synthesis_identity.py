@@ -39,7 +39,9 @@ class SynthesisIdentity:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def build_synthesis_identity(config: SynthesisConfig, request: SynthesisRequest) -> SynthesisIdentity:
+def build_synthesis_identity(
+    config: SynthesisConfig, request: SynthesisRequest, *, base_url: str | None = None
+) -> SynthesisIdentity:
     from . import __version__
 
     voice = request.voice
@@ -55,7 +57,7 @@ def build_synthesis_identity(config: SynthesisConfig, request: SynthesisRequest)
     return SynthesisIdentity(
         package_version=__version__,
         provider="xiaomi-mimo",
-        base_url=config.base_url,
+        base_url=base_url if base_url is not None else config.base_url,
         model_id=config.model,
         language=request.language,
         voice=voice_identity,

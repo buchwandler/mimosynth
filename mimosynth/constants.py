@@ -4,6 +4,9 @@ from __future__ import annotations
 
 DEFAULT_BASE_URL = "https://api.xiaomimimo.com/v1"
 API_KEY_ENV = "MIMO_API_KEY"
+BASE_URL_ENV = "MIMO_BASE_URL"
+PROFILE_ENV = "MIMO_PROFILE"
+CONFIG_PATH_ENV = "MIMOSYNTH_CONFIG"
 SAMPLE_RATE = 24_000
 
 PRESET_MODEL = "mimo-v2.5-tts"

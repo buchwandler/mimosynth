@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from .api_contract import REQUEST_API_VERSION, RequestApiContract, request_api_contract
 from .client import MimoClient
+from .connection_config import ConnectionSettings, default_config_path, resolve_connection_settings
 from .constants import (
     API_KEY_ENV,
+    BASE_URL_ENV,
+    CONFIG_PATH_ENV,
     DEFAULT_BASE_URL,
     PRESET_MODEL,
     PRESET_VOICES,
+    PROFILE_ENV,
     SAMPLE_RATE,
     TTS_MODELS,
     VOICE_CLONE_MODEL,
@@ -24,6 +28,7 @@ from .discovery import (
 from .exceptions import (
     AuthenticationError,
     BackendError,
+    BillingError,
     ConfigurationError,
     EmptyTextError,
     InvalidModelError,
@@ -49,6 +54,12 @@ except ImportError:
 
 __all__ = [
     "API_KEY_ENV",
+    "BASE_URL_ENV",
+    "CONFIG_PATH_ENV",
+    "PROFILE_ENV",
+    "ConnectionSettings",
+    "default_config_path",
+    "resolve_connection_settings",
     "DEFAULT_BASE_URL",
     "PRESET_MODEL",
     "PRESET_VOICES",
@@ -73,6 +84,7 @@ __all__ = [
     "InvalidVoiceError",
     "UnsupportedFeatureError",
     "AuthenticationError",
+    "BillingError",
     "RateLimitError",
     "ServiceUnavailableError",
     "BackendError",
