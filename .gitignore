@@ -221,3 +221,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+context_mimosynth*.*
+mimosynth/_version.py
