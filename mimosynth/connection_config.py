@@ -139,6 +139,8 @@ def resolve_connection_settings(
             "MiMo base URL must be an HTTP(S) URL without credentials or query"
         )
     host = parsed.hostname.lower()
+    if parsed.scheme == "http" and host not in {"localhost", "127.0.0.1", "::1"}:
+        raise ConfigurationError("Remote MiMo base URLs must use HTTPS")
     key = key.strip()
     if (
         host.startswith("token-plan-")

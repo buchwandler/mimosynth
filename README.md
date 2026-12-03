@@ -30,6 +30,7 @@ setup.py
 There is no `src/` directory. Versioning is dynamic through `setuptools_scm`; Git tags are
 the source of truth in a normal checkout. Source archives without VCS metadata fall back
 to `0.1.0`.
+Release builds must come from the intended clean Git tag, not a VCS-less checkout using the fallback. Inspect the built metadata and match it to the tag before publishing.
 
 ## Install
 
@@ -43,11 +44,11 @@ Create `~/.config/mimosynth/config.toml` (or `$XDG_CONFIG_HOME/mimosynth/config.
 
 ```toml
 version = 1
-default_profile = "token-plan-eu"
+default_profile = "payg"
 
-[profiles.token-plan-eu]
-base_url = "https://token-plan-ams.xiaomimimo.com/v1"
-api_key = "tp-REPLACE_WITH_YOUR_KEY"
+[profiles.payg]
+base_url = "https://api.xiaomimimo.com/v1"
+api_key = "sk-REPLACE_WITH_YOUR_KEY"
 
 [voices.narrator]
 type = "clone"
@@ -59,6 +60,8 @@ The file contains plaintext credentials. On POSIX, restrict access with `chmod 7
 Explicit constructor options override environment variables and profiles. `MIMO_API_KEY`, `MIMO_BASE_URL`, `MIMO_PROFILE`, and `MIMOSYNTH_CONFIG` override their respective file settings. A custom legacy `SynthesisConfig.base_url` takes precedence over environment and profile URLs; prefer the synthesizer's `base_url` argument for new code. Static discovery requires no credentials.
 
 ## MiMo Token Plan
+
+Token Plan usage rules restrict package quota to programming tools and prohibit clearly non-coding automated scripts and custom application backends. For application integrations such as VoiceRender, use the regular pay-as-you-go API unless Xiaomi confirms your usage is permitted. Consult the current provider terms before use.
 
 Token Plan individual (`tp-`) and team (`ttp-`) keys are distinct from pay-as-you-go (`sk-`) keys. Use the endpoint for your region: Europe `https://token-plan-ams.xiaomimimo.com/v1`, Singapore `https://token-plan-sgp.xiaomimimo.com/v1`, or China `https://token-plan-cn.xiaomimimo.com/v1`. The provider documents all three supported TTS models for Token Plan.
 

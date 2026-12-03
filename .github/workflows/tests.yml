@@ -18,11 +18,22 @@ jobs:
         python-version: ${{ matrix.python-version }}
     - name: Install packages
       run: |
-        pip install pytest "ruff>=0.16,<0.17" mypy
-        pip install -e .
+        pip install -e ".[dev]"
         python -m compileall -q mimosynth tests
+    - name: Quality checks
+      run: |
+        ruff check mimosynth tests
+        ruff format --check mimosynth tests
+        mypy mimosynth
     - name: Tests
       run: pytest -m "not slow"
     - name: Build wheel for isolated API smoke test
       if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
       run: python -m build --wheel --outdir "${{ runner.temp }}/mimosynth-wheel"
+    - name: Smoke test installed wheel outside checkout
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+      working-directory: ${{ runner.temp }}
+      run: |
+        python -m venv wheel-env
+        wheel-env/bin/python -m pip install mimosynth-wheel/*.whl
+        wheel-env/bin/python -I -c 'import mimosynth; assert mimosynth.REQUEST_API_VERSION == 1; assert mimosynth.request_api_contract().caller_owns_text_boundaries'
