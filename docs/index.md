@@ -27,6 +27,7 @@ voice-design
 voicerender
 troubleshooting
 api
+changelog
 ```
 
 ```{warning}
