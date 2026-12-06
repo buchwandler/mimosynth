@@ -23,11 +23,25 @@ def test_reference_audio_rejects_unsupported_format(tmp_path: Path) -> None:
         ReferenceAudio(path)
 
 
-def test_reference_audio_enforces_encoded_limit(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize(
+    ("raw_size", "encoded_size"),
+    [(7_499_997, 9_999_996), (7_500_000, MAX_REFERENCE_BASE64_BYTES)],
+)
+def test_reference_audio_accepts_encoded_limit_boundary(
+    tmp_path: Path, raw_size: int, encoded_size: int
+) -> None:
     path = tmp_path / "voice.mp3"
-    # This file only needs a valid suffix because data_url() performs the size check.
-    raw_size = (MAX_REFERENCE_BASE64_BYTES * 3 // 4) + 32
-    path.write_bytes(b"x" * raw_size)
-    ref = ReferenceAudio(path)
+    with path.open("wb") as handle:
+        handle.truncate(raw_size)
+
+    payload = ReferenceAudio(path).data_url().split(",", 1)[1]
+    assert len(payload) == encoded_size
+
+
+def test_reference_audio_rejects_encoded_payload_above_limit(tmp_path: Path) -> None:
+    path = tmp_path / "voice.mp3"
+    with path.open("wb") as handle:
+        handle.truncate(7_500_001)
+
     with pytest.raises(InvalidVoiceError, match="10 MB"):
-        ref.data_url()
+        ReferenceAudio(path).data_url()

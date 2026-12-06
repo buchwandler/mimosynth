@@ -27,4 +27,4 @@ PRESET_VOICES = (
 )
 
 # Provider documentation says the converted Base64 string must not exceed 10 MB.
-MAX_REFERENCE_BASE64_BYTES = 10 * 1024 * 1024
+MAX_REFERENCE_BASE64_BYTES = 10_000_000

@@ -27,9 +27,21 @@ jobs:
         mypy mimosynth
     - name: Tests
       run: pytest -m "not slow"
+    - name: Install documentation dependencies
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+      run: python -m pip install -r docs/requirements.txt
+    - name: Build documentation
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+      run: python docs/make.py html
+    - name: Check documentation links
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+      run: python docs/make.py linkcheck
     - name: Build wheel for isolated API smoke test
       if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
       run: python -m build --wheel --outdir "${{ runner.temp }}/mimosynth-wheel"
+    - name: Check typed marker is packaged in wheel
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+      run: python -c "from pathlib import Path; from zipfile import ZipFile; wheel = next(Path('${{ runner.temp }}/mimosynth-wheel').glob('*.whl')); assert 'mimosynth/py.typed' in ZipFile(wheel).namelist()"
     - name: Smoke test installed wheel outside checkout
       if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
       working-directory: ${{ runner.temp }}

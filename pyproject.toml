@@ -46,6 +46,7 @@ dynamic = ["version"]
 Homepage = "https://github.com/buchwandler/mimosynth"
 Repository = "https://github.com/buchwandler/mimosynth"
 Issues = "https://github.com/buchwandler/mimosynth/issues"
+Documentation = "https://mimosynth.readthedocs.io/"
 
 [project.optional-dependencies]
 dev = [

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from .constants import DEFAULT_BASE_URL, PRESET_MODEL, PRESET_VOICES, TTS_MODELS
@@ -29,14 +30,34 @@ class SynthesisConfig:
         if not isinstance(self.base_url, str) or not self.base_url.strip():
             raise ConfigurationError("base_url must be a non-empty string")
         object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
-        if self.connect_timeout <= 0 or self.read_timeout <= 0:
-            raise ConfigurationError("timeouts must be greater than zero")
-        if isinstance(self.max_retries, bool) or self.max_retries < 0:
+        for name, value in (
+            ("connect_timeout", self.connect_timeout),
+            ("read_timeout", self.read_timeout),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value <= 0
+            ):
+                raise ConfigurationError(f"{name} must be a finite number greater than zero")
+        if (
+            isinstance(self.max_retries, bool)
+            or not isinstance(self.max_retries, int)
+            or self.max_retries < 0
+        ):
             raise ConfigurationError("max_retries must be a non-negative integer")
-        if self.retry_backoff < 0:
-            raise ConfigurationError("retry_backoff must be non-negative")
-        if self.instruction is not None and not self.instruction.strip():
-            raise ConfigurationError("instruction must be non-empty when supplied")
+        if (
+            isinstance(self.retry_backoff, bool)
+            or not isinstance(self.retry_backoff, (int, float))
+            or not math.isfinite(self.retry_backoff)
+            or self.retry_backoff < 0
+        ):
+            raise ConfigurationError("retry_backoff must be a finite non-negative number")
+        if self.instruction is not None and (
+            not isinstance(self.instruction, str) or not self.instruction.strip()
+        ):
+            raise ConfigurationError("instruction must be a non-empty string when supplied")
         if (
             self.model == PRESET_MODEL
             and self.voice is not None

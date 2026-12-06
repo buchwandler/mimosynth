@@ -16,3 +16,8 @@ def test_flat_layout_and_dynamic_versioning() -> None:
 
 def test_source_tree_has_fallback_version() -> None:
     assert mimosynth.__version__
+
+
+def test_typed_marker_exists() -> None:
+    root = Path(__file__).resolve().parents[1]
+    assert (root / "mimosynth" / "py.typed").is_file()

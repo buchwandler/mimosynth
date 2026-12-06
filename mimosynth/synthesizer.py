@@ -14,7 +14,13 @@ import numpy as np
 import soundfile as sf
 
 from .client import MimoClient
-from .constants import PRESET_MODEL, PRESET_VOICES, VOICE_CLONE_MODEL, VOICE_DESIGN_MODEL
+from .constants import (
+    PRESET_MODEL,
+    PRESET_VOICES,
+    SAMPLE_RATE,
+    VOICE_CLONE_MODEL,
+    VOICE_DESIGN_MODEL,
+)
 from .exceptions import (
     BackendError,
     InvalidRequestError,
@@ -210,6 +216,11 @@ def _decode_wav(data: bytes) -> tuple[np.ndarray, int]:
         audio, sample_rate = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
     except Exception as exc:
         raise BackendError("MiMo returned invalid WAV audio", stage="audio_decode") from exc
+    if sample_rate != SAMPLE_RATE:
+        raise BackendError(
+            f"MiMo WAV sample rate must be {SAMPLE_RATE} Hz, got {sample_rate} Hz",
+            stage="audio_decode",
+        )
     if audio.shape[1] != 1:
         raise BackendError(
             f"MiMo WAV must be mono, got {audio.shape[1]} channels",
