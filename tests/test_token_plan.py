@@ -46,7 +46,7 @@ def test_profile_client_and_billing_redaction(tmp_path: Path) -> None:
 
 def test_alias_identity_and_instruction(tmp_path: Path, reference_wav: Path, wav_b64: str) -> None:
     path = tmp_path / "config.toml"
-    path.write_text(f'[voices.narrator]\ntype="clone"\npath="{reference_wav}"\n')
+    path.write_text(f'[voices.narrator]\ntype="clone"\npath="{reference_wav.as_posix()}"\n')
     client = StubSpeechClient(response_with_audio(wav_b64))
     client.base_url = "https://token-plan-ams.xiaomimimo.com/v1"
     config = SynthesisConfig(model="mimo-v2.5-tts-voiceclone")
